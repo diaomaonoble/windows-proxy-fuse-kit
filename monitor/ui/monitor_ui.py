@@ -323,6 +323,181 @@ def _render_apple_wallpaper(width, height):
 
 
 
+
+_AI_BRAND_BADGE_CACHE = {}
+
+
+def _detect_ai_brand(text):
+    """Detect optional AI brand key from slot label or brand hint."""
+    s = str(text or "").lower()
+    if "chatgpt" in s or "openai" in s or "gpt" in s:
+        return "chatgpt"
+    if "gemini" in s or "antigravity" in s:
+        return "gemini"
+    if "claude" in s or "anthropic" in s:
+        return "claude"
+    if "grok" in s or "xai" in s:
+        return "grok"
+    return None
+
+
+def _render_ai_brand_badge(brand, size_px, color_key="green"):
+    """Render a crisp 4x-supersampled Liquid-Glass AI brand medallion (RGBA)."""
+    import math
+    from PIL import Image, ImageDraw
+
+    sz = max(18, int(round(size_px)))
+    cache_key = (brand, sz, color_key)
+    if cache_key in _AI_BRAND_BADGE_CACHE:
+        return _AI_BRAND_BADGE_CACHE[cache_key]
+
+    ss = 4
+    S = sz * ss
+    cx = cy = S * 0.5
+    pad = int(S * 0.05)
+    rad = int(S * 0.28)
+
+    themes = {
+        "chatgpt": ((9, 52, 43, 232), (16, 185, 129, 230), (110, 231, 183, 190)),
+        "gemini":  ((15, 29, 72, 232), (96, 165, 250, 235), (167, 139, 250, 200)),
+        "claude":  ((58, 28, 17, 232), (226, 126, 88, 235), (253, 186, 154, 195)),
+        "grok":    ((16, 20, 32, 238), (214, 224, 240, 225), (148, 163, 184, 180)),
+    }
+    bg_col, rim_tl, rim_br = themes.get(brand, ((18, 26, 44, 225), (148, 163, 184, 200), (100, 116, 139, 140)))
+    if color_key == "amber":
+        rim_tl = (255, 214, 10, 235)
+        rim_br = (245, 158, 11, 180)
+    elif color_key == "red":
+        bg_col = (bg_col[0] // 2 + 8, bg_col[1] // 2 + 8, bg_col[2] // 2 + 12, 180)
+        rim_tl = (148, 163, 184, 120)
+
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # Squircle glass body + subtle top sheen + glowing rim
+    d.rounded_rectangle((pad, pad, S - pad - 1, S - pad - 1), radius=rad, fill=bg_col)
+    d.rounded_rectangle(
+        (pad + ss, pad + ss, S - pad - ss - 1, int(S * 0.52)),
+        radius=max(2, rad - ss),
+        fill=(255, 255, 255, 26),
+    )
+    d.rounded_rectangle(
+        (pad, pad, S - pad - 1, S - pad - 1),
+        radius=rad,
+        outline=rim_tl,
+        width=max(2, int(ss * 1.15)),
+    )
+
+    # Vector brand glyphs drawn mathematically at 4x resolution
+    if brand == "chatgpt":
+        # OpenAI 6-petal interlocking hexagonal blossom
+        sw = max(3, int(S * 0.068))
+        r_orb = S * 0.175
+        r_pet = S * 0.155
+        white = (245, 255, 252, 250) if color_key != "red" else (180, 195, 210, 185)
+        for k in range(6):
+            ang = math.radians(k * 60.0 - 30.0)
+            px = cx + r_orb * math.cos(ang)
+            py = cy + r_orb * math.sin(ang)
+            bbox = (px - r_pet, py - r_pet, px + r_pet, py + r_pet)
+            start_deg = (k * 60.0 - 155.0) % 360.0
+            end_deg = (start_deg + 215.0) % 360.0
+            d.arc(bbox, start=start_deg, end=end_deg, fill=white, width=sw)
+        # Crisp hollow hex core mask
+        hex_r = S * 0.095
+        hex_pts = [
+            (cx + hex_r * math.cos(math.radians(k * 60.0)), cy + hex_r * math.sin(math.radians(k * 60.0)))
+            for k in range(6)
+        ]
+        d.polygon(hex_pts, fill=bg_col, outline=white)
+
+    elif brand == "gemini":
+        # Google Gemini exact 4-point concave astroid sparkle with cyan->blue->violet gradient
+        R = S * 0.345
+        star_mask = Image.new("L", (S, S), 0)
+        mpx = star_mask.load()
+        x0, x1 = max(0, int(cx - R - 2)), min(S, int(cx + R + 3))
+        y0, y1 = max(0, int(cy - R - 2)), min(S, int(cy + R + 3))
+        for yy in range(y0, y1):
+            dy = abs(yy - cy) / R
+            if dy > 1.0:
+                continue
+            dy_p = dy ** 0.62
+            for xx in range(x0, x1):
+                dx = abs(xx - cx) / R
+                if dx > 1.0:
+                    continue
+                val = (dx ** 0.62) + dy_p
+                if val <= 1.0:
+                    mpx[xx, yy] = 255
+                elif val < 1.06:
+                    mpx[xx, yy] = int(255 * (1.06 - val) / 0.06)
+        grad = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        gpx = grad.load()
+        for yy in range(y0, y1):
+            for xx in range(x0, x1):
+                if mpx[xx, yy] == 0:
+                    continue
+                t = ((xx - x0) + (yy - y0)) / max(1.0, (x1 - x0) + (y1 - y0))
+                if t < 0.5:
+                    k = t * 2.0
+                    c = (int(56 + (96 - 56) * k), int(218 + (165 - 218) * k), int(252 + (250 - 252) * k), 255)
+                else:
+                    k = (t - 0.5) * 2.0
+                    c = (int(96 + (192 - 96) * k), int(165 + (132 - 165) * k), int(250 + (252 - 250) * k), 255)
+                gpx[xx, yy] = c
+        grad.putalpha(star_mask)
+        img = Image.alpha_composite(img, grad)
+
+    elif brand == "claude":
+        # Anthropic Claude 12-ray organic warm terracotta-cream starburst
+        ray_col = (248, 178, 148, 252) if color_key != "red" else (190, 175, 170, 190)
+        core_col = (255, 224, 208, 255)
+        ray_lens = (0.35, 0.27, 0.34, 0.28, 0.36, 0.26, 0.34, 0.29, 0.35, 0.27, 0.33, 0.28)
+        sw = max(3, int(S * 0.064))
+        for k, rl in enumerate(ray_lens):
+            ang = math.radians(k * 30.0 - 82.0)
+            x_in = cx + S * 0.065 * math.cos(ang)
+            y_in = cy + S * 0.065 * math.sin(ang)
+            x_out = cx + S * rl * math.cos(ang)
+            y_out = cy + S * rl * math.sin(ang)
+            d.line((x_in, y_in, x_out, y_out), fill=ray_col, width=sw)
+            er = sw * 0.48
+            d.ellipse((x_out - er, y_out - er, x_out + er, y_out + er), fill=ray_col)
+        cr = S * 0.088
+        d.ellipse((cx - cr, cy - cr, cx + cr, cy + cr), fill=core_col)
+
+    elif brand == "grok":
+        # xAI Grok orbital ring + bold diagonal slash
+        white = (248, 250, 252, 252) if color_key != "red" else (175, 185, 200, 185)
+        sw = max(4, int(S * 0.088))
+        r_ring = S * 0.245
+        d.arc((cx - r_ring, cy - r_ring, cx + r_ring, cy + r_ring), start=35, end=310, fill=white, width=sw)
+        # Bold sweeping slash cutting through the ring (bottom-left to top-right)
+        sx0, sy0 = cx - S * 0.27, cy + S * 0.27
+        sx1, sy1 = cx + S * 0.29, cy - S * 0.29
+        d.line((sx0, sy0, sx1, sy1), fill=white, width=max(4, int(S * 0.092)))
+        # Subtle orbital accent dot
+        ax, ay = cx + S * 0.16, cy + S * 0.16
+        ar = S * 0.048
+        d.ellipse((ax - ar, ay - ar, ax + ar, ay + ar), fill=(56, 189, 248, 245))
+
+    out = img.resize((sz, sz), Image.Resampling.LANCZOS)
+    if len(_AI_BRAND_BADGE_CACHE) > 64:
+        _AI_BRAND_BADGE_CACHE.clear()
+    _AI_BRAND_BADGE_CACHE[cache_key] = out
+    return out
+
+
+def _composite_ai_brand_badge(dst, cx, cy, size_px, brand, color_key="green"):
+    if not brand:
+        return
+    badge = _render_ai_brand_badge(brand, size_px, color_key)
+    x0 = int(round(cx - badge.width * 0.5))
+    y0 = int(round(cy - badge.height * 0.5))
+    if x0 >= 0 and y0 >= 0 and x0 + badge.width <= dst.width and y0 + badge.height <= dst.height:
+        dst.alpha_composite(badge, (x0, y0))
+
+
 def _aa_rounded_mask(w, h, radius, ss=2):
     """2× 超采样抗锯齿圆角蒙版，呈现 Apple 连续光滑圆角质感。"""
     from PIL import Image, ImageDraw
@@ -1577,7 +1752,7 @@ class MonitorApp:
             dummy_detail = tk.Label(self.root, text="")
 
             self.row_widgets.append({
-                "id": instance_id, "letter": letter, "idx": idx, "has_transit": bool(transit_name),
+                "id": instance_id, "letter": letter, "idx": idx, "has_transit": bool(transit_name), "brand": _detect_ai_brand(name),
                 "is_ctrl": is_ctrl, "is_start_only": is_start_only, "ry": 0.0, "tx0": 0.0, "tx1": 10.0, "th": 20.0, "er": er,
                 "t1": t1, "t2": t2, "t3": t3, "direct_line": direct_line, "direct_line_r": direct_line_r,
                 "glow": glow, "tube": tube, "glare": glare, "cap_l": cap_l, "cap_r": cap_r,
@@ -1676,7 +1851,11 @@ class MonitorApp:
         tx0, tx1 = f_x0 + cap_w + self._px(1), f_x1 - cap_w - self._px(1)
         th, ch = row_h * 0.43, row_h * 0.49
         lr = self._px(4.8)
-        lx = card_x0 + self._px(22)
+        has_any_brand = any(w.get("brand") for w in self.row_widgets)
+        lx = card_x0 + self._px(18 if has_any_brand else 22)
+        brand_sz = max(20, min(self._px(28), int(card_h * 0.60)))
+        brand_cx = card_x0 + self._px(44)
+        name_x = card_x0 + self._px(68 if has_any_brand else 40)
 
         row_geos = []
         for slot, orig_idx in enumerate(order):
@@ -1711,7 +1890,7 @@ class MonitorApp:
 
             c.coords(wd["led_halo"], lx - lr * 1.9, ry - lr * 1.9, lx + lr * 1.9, ry + lr * 1.9)
             c.coords(wd["led_dot"], lx - lr, ry - lr, lx + lr, ry + lr)
-            c.coords(wd["name_item"], card_x0 + self._px(40), ry)
+            c.coords(wd["name_item"], name_x, ry)
 
             # 右侧圆角玻璃按钮胶囊精确排布（零重叠）
             bh = geo["btn_h"]
@@ -1756,13 +1935,14 @@ class MonitorApp:
             nb = c.bbox(wd["name_item"])
             node_x = (nb[2] + self._px(14)) if nb else (card_x0 + self._px(210))
             c.coords(wd["node_item"], node_x, ry)
-            c.coords(wd["msg_item"], card_x0 + self._px(40), cy1 - self._px(3))
+            c.coords(wd["msg_item"], name_x, cy1 - self._px(3))
 
             row_geos.append({
                 "orig_idx": orig_idx, "color": self._row_colors[orig_idx] if orig_idx < len(self._row_colors) else "red",
                 "ry": ry, "cy0": cy0, "cy1": cy1, "has_transit": wd["has_transit"],
                 "relay_box": relay_box, "card_box": (card_x0, cy0, card_x1, cy1),
                 "badge_box": badge_box, "btn_boxes": btn_boxes, "is_ctrl": wd["is_ctrl"],
+                "brand": wd.get("brand"), "brand_cx": brand_cx, "brand_sz": brand_sz,
                 "start_disabled": bool(wd["start_button"] and wd["start_button"].cget("state") == "disabled"),
                 "start_running": bool((not self._demo_mode) and (wd["id"] in self._running_clients)),
             })
@@ -1798,6 +1978,7 @@ class MonitorApp:
             tuple(self._display_order or ()),
             tuple(sorted(self._start_busy)),
             tuple(sorted(self._running_clients)),
+            tuple(w.get("brand") for w in self.row_widgets),
             bool(self._demo_mode),
         )
         if not force and state_sig == self._scene_cache_key and self._scene_photo is not None:
@@ -1962,6 +2143,10 @@ class MonitorApp:
                     refract_shift=2,
                 )
                 _composite_radial_glow(dst, led_x, ry, self._px(11), (255, 69, 58, 72))
+
+            # 4c-brand. 卡片内 AI 品牌玻璃图标徽章（ChatGPT / Gemini / Claude / Grok）
+            if rg.get("brand"):
+                _composite_ai_brand_badge(dst, rg["brand_cx"], ry, rg.get("brand_sz", self._px(26)), rg["brand"], ck)
 
             # 4d. 卡片内高对比状态玻璃胶囊 [放行] / [离线]
             bb = rg["badge_box"]
@@ -2361,6 +2546,7 @@ class MonitorApp:
 
         for row, wd in zip(view["rows"], self.row_widgets):
             ck = row["color"]
+            wd["brand"] = _detect_ai_brand(row.get("brand") or row.get("name"))
             st = UI_STATUS[ck]
             rail_col = st["trace"] if ck == "green" else ("#ff9f0a" if ck == "amber" else "#3a4d6b")
             c.itemconfigure(wd["t1"], fill=rail_col)

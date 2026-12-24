@@ -2,8 +2,16 @@
 from __future__ import annotations
 import time
 import monitor_model as primary
-from monitor_la import ID as LA_ID, NAME as LA_NAME, NODE as LA_NODE, CLIENT_TEXT as LA_TEXT, fail as la_fail
-from monitor_h import ID as H_ID, NAME as H_NAME, NODE as H_NODE, CLIENT_TEXT as H_TEXT, fail as h_fail
+try:
+    from monitor_la import ID as LA_ID, NAME as LA_NAME, NODE as LA_NODE, CLIENT_TEXT as LA_TEXT, fail as la_fail
+except ImportError:
+    LA_ID, LA_NAME, LA_NODE, LA_TEXT = 'antigravity_la', 'Slot G · App 2', 'Custom-G', 'Read-only slot'
+    def la_fail(): return {'id': LA_ID, 'binding_ok': False}
+try:
+    from monitor_h import ID as H_ID, NAME as H_NAME, NODE as H_NODE, CLIENT_TEXT as H_TEXT, fail as h_fail
+except ImportError:
+    H_ID, H_NAME, H_NODE, H_TEXT = 'antigravity_h', 'Slot H · Host', 'Custom-H', 'Guarded host slot'
+    def h_fail(): return {'id': H_ID, 'binding_ok': False}
 
 EXTENSION = 'antigravity-multi-display/2'
 LEASE = 43.0
