@@ -1,0 +1,6 @@
+# Builder only; never installed on a recipient's machine.
+# Versions verified with the isolated Python 3.13 builder.
+pyinstaller==6.20.0
+psutil==7.2.2
+websocket-client==1.9.0
+# No PyYAML, browser driver, Python runtime, LLM SDK, or separately installed curl required.

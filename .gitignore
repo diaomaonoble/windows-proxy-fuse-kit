@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+artifact/
+release-build/
+build-temp/
+evidence/
+guard.json
+approved.json
+*.local.yaml

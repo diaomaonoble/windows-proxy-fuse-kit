@@ -1,0 +1,17 @@
+{
+  "schema": "proxy-fuse-registry/1",
+  "instances": {
+    "native": {
+      "label": "Slot A · Primary",
+      "status_url": "http://127.0.0.1:18108/state",
+      "gate_port": 18110,
+      "controller_port": 18105
+    },
+    "sandbox1": {
+      "label": "Slot B · Box 1",
+      "status_url": "http://127.0.0.1:18118/state",
+      "gate_port": 18120,
+      "controller_port": 18115
+    }
+  }
+}

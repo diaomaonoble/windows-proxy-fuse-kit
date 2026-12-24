@@ -1,0 +1,13 @@
+{
+  "node": "YOUR-SINGLE-LEAF-NODE-NAME",
+  "port": 18104,
+  "controller": 18105,
+  "gate": 18110,
+  "status": 18108,
+  "pinned_exit_ipv4": "203.0.113.10",
+  "pinned_peer_ipv4": "198.51.100.20",
+  "interface_name": "Wi-Fi",
+  "doh_host": "cloudflare-dns.com",
+  "doh_ip": "1.1.1.1",
+  "core_exe": "./Proxy/mihomo.exe"
+}

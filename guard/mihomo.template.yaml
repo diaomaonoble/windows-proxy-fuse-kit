@@ -1,0 +1,49 @@
+# Fill every REPLACE_* field and every real proxy credential before using.
+# This file is INERT. Do not use it as a working config until `mihomo -t -f` passes.
+# Use exactly one Mihomo process; do not start the bundled core alongside an existing core.
+allow-lan: false
+mode: rule
+external-controller: 127.0.0.1:9090
+secret: REPLACE_WITH_RANDOM_CONTROLLER_SECRET
+port: 0
+socks-port: 0
+mixed-port: 0
+listeners:
+  - name: REPLACE_DEDICATED_LISTENER
+    type: http
+    listen: 127.0.0.1
+    port: 18194
+    proxy: REPLACE_DEDICATED_GROUP
+proxies:
+  - name: REPLACE_LEAF_NAME
+    type: http
+    server: REPLACE_PROVIDER_SERVER
+    port: 0
+    username: REPLACE_PROVIDER_USERNAME
+    password: REPLACE_PROVIDER_PASSWORD
+proxy-groups:
+  - name: REPLACE_DEDICATED_GROUP
+    type: select
+    proxies:
+      - REPLACE_LEAF_NAME
+dns:
+  enable: true
+  nameserver:
+    - https://REPLACE_RESOLVER_HOST/dns-query
+  nameserver-policy:
+    '+.claude.ai':
+      - https://REPLACE_RESOLVER_HOST/dns-query#REPLACE_DEDICATED_GROUP
+    '+.claude.com':
+      - https://REPLACE_RESOLVER_HOST/dns-query#REPLACE_DEDICATED_GROUP
+    '+.anthropic.com':
+      - https://REPLACE_RESOLVER_HOST/dns-query#REPLACE_DEDICATED_GROUP
+    '+.accounts.google.com':
+      - https://REPLACE_RESOLVER_HOST/dns-query#REPLACE_DEDICATED_GROUP
+    '+.challenges.cloudflare.com':
+      - https://REPLACE_RESOLVER_HOST/dns-query#REPLACE_DEDICATED_GROUP
+    '+.hcaptcha.com':
+      - https://REPLACE_RESOLVER_HOST/dns-query#REPLACE_DEDICATED_GROUP
+rules:
+  - MATCH,DIRECT
+# Generic catch-all is not an assertion that Claude traffic is protected.
+# Dedicated HTTP listener is pinned to the single-member group independently.
