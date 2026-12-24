@@ -6,11 +6,11 @@
 ## 📦 官方免 Git 直链下载（国内朋友可直接下载压缩包，带防篡改 SHA-256 校验）
 
 - **Release 发布页（最新 v1.1.0 · 含全新 3D 石英玻璃管面板）**：https://github.com/diaomaonoble/windows-proxy-fuse-kit/releases/tag/v1.1.0
-- **压缩包直链（4808 KB）**：https://github.com/diaomaonoble/windows-proxy-fuse-kit/releases/download/v1.1.0/Windows-Proxy-Fuse-Kit-v1.1.0.zip
+- **压缩包直链（993 KB）**：https://github.com/diaomaonoble/windows-proxy-fuse-kit/releases/download/v1.1.0/Windows-Proxy-Fuse-Kit-v1.1.0.zip
 - **校验文件直链**：https://github.com/diaomaonoble/windows-proxy-fuse-kit/releases/download/v1.1.0/CHECKSUMS.sha256
-- **整包 SHA-256**：`554CE62C7D25A1B0E8B59900BA22C56F6A27F614F3C0D33E2A6A58D883EACEC4`
+- **整包 SHA-256**：`7AB29F2FF10BB11FDB97E1EC4646B2CE10C99C04C24A03339E5A7B9163978856`
 
-> **免折腾提示**：不需要会用 `git`！直接点上方压缩包直链下载（若网络访问 GitHub 较慢，可开代理或用常用下载器拉取），**落盘后先核对 SHA-256 严格等于 `554CE62C7D25A1B0E8B59900BA22C56F6A27F614F3C0D33E2A6A58D883EACEC4`** 再解压；然后把整个解压目录交给你的本机 AI（Claude Code / Antigravity / Cursor / Codex / Hermes / Trae）并复制下方提示词即可全自动跑通！
+> **免折腾提示**：不需要会用 `git`！直接点上方压缩包直链下载（若网络访问 GitHub 较慢，可开代理或用常用下载器拉取），**落盘后先核对 SHA-256 严格等于 `7AB29F2FF10BB11FDB97E1EC4646B2CE10C99C04C24A03339E5A7B9163978856`** 再解压；然后把整个解压目录交给你的本机 AI（Claude Code / Antigravity / Cursor / Codex / Hermes / Trae）并复制下方提示词即可全自动跑通！
 <!-- DIRECT_DOWNLOAD_END -->
 
 
